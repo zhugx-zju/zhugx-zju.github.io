@@ -50,6 +50,34 @@
       <article class="featured">
         <div class="featured-intro">
           <div>
+            <p class="eyebrow">Modulus identification &amp; DIC · 2026</p>
+            <h3>Scale-Normalized Full-Field Modulus Identification (SN-UNet)</h3>
+          </div>
+          <div class="research-description">
+            <p>Exploiting the scale invariance of linear elasticity, SN-UNet separates the global equivalent modulus scale—determined directly from macroscopic tensile force, axial extension and geometry—from the dimensionless spatial modulus field reconstructed by a fully convolutional U-Net trained with noise augmentation.</p>
+            <p>Trained solely on synthetic data, the network generalizes across varying ROI sizes and modulus/load ranges beyond training, outperforms iterative adjoint inversion across tested noise levels in milliseconds, and transfers directly to 2D-DIC tensile experiments on 3D-printed graded PLA specimens from a single frame per test.</p>
+            <div class="project-links">
+              <a href="https://github.com/zhugx-zju/fgm_modulus_inversion">View the code &amp; data</a>
+              <a href="assets/sn-unet-framework.webp">Framework schematic</a>
+            </div>
+          </div>
+        </div>
+        <figure class="research-figure">
+          <a href="assets/sn-unet-setup.webp" aria-label="Open the full-size experimental setup and loading verification figure">
+            <img src="assets/sn-unet-setup.webp" width="2000" height="906" loading="lazy" alt="Uniaxial tensile testing setup with dual spherical joints and 2D-DIC system, calibration specimen geometry, and extensometer-DIC verification curves">
+          </a>
+          <figcaption>Uniaxial tensile testing and 2D-DIC setup with dual spherical joints, calibration specimen geometry, and extensometer–DIC strain verification. <a href="assets/sn-unet-setup.webp">View larger image</a></figcaption>
+        </figure>
+        <figure class="research-figure">
+          <a href="assets/sn-unet-experiment.webp" aria-label="Open the full-size experimental DIC modulus reconstruction figure">
+            <img src="assets/sn-unet-experiment.webp" width="2200" height="1956" loading="lazy" alt="Experimental full-field modulus and displacement reconstruction for a 3D-printed graded PLA specimen comparing Layerwise Calibration, ASM Calibration, and SN-UNet">
+          </a>
+          <figcaption>Zero-shot experimental reconstruction from a single 2D-DIC frame of a 3D-printed graded PLA specimen, comparing Layerwise Calibration, ASM Calibration, and SN-UNet. <a href="assets/sn-unet-experiment.webp">View larger image</a></figcaption>
+        </figure>
+      </article>
+      <article class="featured" style="margin-top: 3rem;">
+        <div class="featured-intro">
+          <div>
             <p class="eyebrow">Modulus reconstruction · 2026</p>
             <h3>Finite-Element-Guided Inversion Network</h3>
           </div>
@@ -71,10 +99,10 @@
       </article>
       <div class="project-grid">
         <article class="project">
-          <p class="eyebrow">Experimental displacement data</p>
-          <h3>Modulus reconstruction from DIC</h3>
-          <p>I use displacement fields measured with digital image correlation (DIC) to reconstruct two-dimensional modulus fields and compare reconstructions across loading conditions.</p>
-          <a class="text-link" href="https://github.com/zhugx-zju/fgm_dic">fgm_dic</a>
+          <p class="eyebrow">High-throughput workflow</p>
+          <h3>Continuous high-throughput characterization</h3>
+          <p>Deep learning workflow combining isoparametric graded finite elements (IGFE) and convolutional neural networks for batch modulus characterization.</p>
+          <a class="text-link" href="https://github.com/zhugx-zju/CHTC">CHTC</a>
         </article>
         <article class="project">
           <p class="eyebrow">Numerical inverse analysis</p>
@@ -89,6 +117,15 @@
       <div class="shell publications-grid">
         <div class="section-heading"><h2 id="publications-heading">Selected Publications</h2></div>
         <ol class="paper-list">
+          <li class="paper">
+            <span class="year">2026</span>
+            <div>
+              <h3><a href="https://github.com/zhugx-zju/fgm_modulus_inversion">Scale-normalized full-field modulus identification for continuous high-throughput characterization of graded materials</a></h3>
+              <p><strong>Gengxuan Zhu</strong>, Ronghao Bao, Weiqiu Chen</p>
+              <p class="journal">Manuscript (in preparation / submission)</p>
+              <a class="text-link" href="https://github.com/zhugx-zju/fgm_modulus_inversion">Code &amp; Data</a>
+            </div>
+          </li>
           <li class="paper">
             <span class="year">2026</span>
             <div>
