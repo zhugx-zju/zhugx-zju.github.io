@@ -87,6 +87,90 @@ figcaption { color: var(--muted); font-size: .9rem; }
 .journal { margin-block: .3rem; }
 .about-grid { display: grid; grid-template-columns: 1fr .9fr; border-top: 1px solid var(--line); padding-top: 1.5rem; gap: clamp(1.5rem, 6vw, 4.5rem); }
 .about-grid p { color: var(--muted); }
+.docs .paper .eyebrow { margin-bottom: .35rem; font-size: .78rem; }
+.docs .paper .project-links { margin-top: .55rem; }
+.docs .paper code, .doc-page code {
+  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: .88em;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: .2rem;
+  padding: .08em .35em;
+  color: var(--ink);
+}
+.doc-hero { background: var(--dark); border-bottom: 1px solid var(--line); padding-block: clamp(2.8rem, 6vw, 4.8rem); }
+.doc-hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.15; margin-block: .85rem .9rem; letter-spacing: -.02em; }
+.doc-lead { max-width: 56rem; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+.doc-layout {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.doc-toc {
+  position: sticky;
+  top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--tint);
+  border-top: 2px solid var(--accent);
+}
+.doc-toc h2 { font-family: var(--sans); font-weight: 700; letter-spacing: .085em; margin-bottom: .75rem; }
+.doc-toc ol { list-style: none; margin: 0; padding: 0; }
+.doc-toc li { border-top: 1px solid var(--line); }
+.doc-toc a {
+  display: block;
+  padding: .48rem 0;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.doc-toc a:hover { color: var(--accent); text-decoration: underline; }
+.doc-content { min-width: 0; max-width: 50rem; }
+.doc-content section { padding-top: 2.2rem; margin-top: 2.2rem; border-top: 1px solid var(--line); }
+.doc-content section:first-of-type { padding-top: 0; margin-top: 1.8rem; border-top: 0; }
+.doc-content h2 { font-family: var(--sans); font-weight: 700; font-size: clamp(1.4rem, 2.5vw, 1.8rem); letter-spacing: -.015em; margin-bottom: 1rem; color: var(--ink); }
+.doc-content h3 { font-size: 1.15rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .65rem; color: var(--ink); }
+.doc-content h4 { font-size: 1rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: .5rem; color: var(--accent); }
+.doc-content p { color: var(--muted); line-height: 1.8; margin-bottom: .85rem; }
+.doc-content strong { color: var(--ink); }
+.doc-content ul, .doc-content ol { color: var(--muted); margin: 0 0 1rem; padding-left: 1.35rem; line-height: 1.8; }
+.doc-content li + li { margin-top: .35rem; }
+.doc-meta-tag { font-size: .88rem; color: var(--accent); font-weight: 600; margin-bottom: .75rem; }
+.doc-callout {
+  margin: 1rem 0 1.2rem;
+  padding: .85rem 1.1rem;
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 .25rem .25rem 0;
+}
+.doc-callout p:last-child, .doc-callout ul:last-child { margin-bottom: 0; }
+.doc-content pre {
+  margin: .85rem 0 1.2rem;
+  padding: 1rem 1.15rem;
+  background: var(--dark);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.doc-content pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: .86rem;
+  color: #dfe6ec;
+}
+.doc-table-wrap { overflow-x: auto; margin-top: .75rem; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.doc-table th, .doc-table td {
+  text-align: left;
+  padding: .65rem .85rem;
+  border-bottom: 1px solid var(--line);
+}
+.doc-table th { color: var(--ink); background: var(--tint); font-weight: 700; }
+.doc-table td { color: var(--muted); }
 .education { margin-bottom: 0; }
 .education dt { font-weight: 700; }
 .education dt:not(:first-child) { margin-top: .75rem; }
@@ -106,6 +190,10 @@ figcaption { color: var(--muted); font-size: .9rem; }
 }
 @media (min-width: 53rem) {
   .research-figure img { padding: .5rem; }
+}
+@media (max-width: 58rem) {
+  .doc-layout { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .doc-toc { position: static; }
 }
 @media (max-width: 52rem) {
   .featured-intro, .publications-grid { grid-template-columns: minmax(0, 1fr); }
