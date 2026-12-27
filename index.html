@@ -6,7 +6,7 @@
   <meta name="description" content="Gengxuan Zhu, solid mechanics PhD student at Zhejiang University. Research on inverse mechanics, graded materials, and scientific machine learning.">
   <title>Gengxuan Zhu | Computational Mechanics</title>
   <link rel="canonical" href="https://zhugx-zju.github.io/">
-  <link rel="stylesheet" href="style.css?v=docs-1">
+  <link rel="stylesheet" href="style.css?v=docs-2">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -140,12 +140,51 @@
           <li class="paper">
             <span class="year">2026</span>
             <div>
-              <p class="eyebrow">Server Ops · 中文文档</p>
-              <h3><a href="docs/ubuntu-gpu-server-guide.html">Ubuntu 深度学习服务器配置与使用操作手册</a></h3>
+              <p class="eyebrow">Scientific Computing · EN / ZH</p>
+              <h3><a href="docs/fe-gin-torch-weak-form.html">PyTorch Vectorized Weak-Form FEM &amp; Analytical Gradients (FE-GIN)</a></h3>
+              <p>Implementation notes on precomputed unit-modulus element stiffness tensors, mini-batch vectorized assembly via <code>torch.einsum</code>, matrix-free global residual <code>scatter_add_</code>, and analytical gradient injection via <code>output.backward(grad)</code>.</p>
+              <div class="project-links">
+                <a href="docs/fe-gin-torch-weak-form.html">Read note</a>
+                <a href="docs/fe-gin-torch-weak-form.en.md">Markdown</a>
+                <a href="https://github.com/zhugx-zju/FE-GIN">GitHub</a>
+              </div>
+            </div>
+          </li>
+          <li class="paper">
+            <span class="year">2025</span>
+            <div>
+              <p class="eyebrow">Numerical Optimization · EN / ZH</p>
+              <h3><a href="docs/adjoint-matlab-optimization.html">Numerical Optimization &amp; Step-Size Control for Adjoint Inversion (adjoint-method-Matlab)</a></h3>
+              <p>Engineering notes on MATLAB adjoint sensitivity analysis, smooth positivity reparameterization (E = E<sub>min</sub> + &rho;&sup2;), Wolfe line-search step-size control, and trade-offs between BFGS/DFP quasi-Newton and nonlinear conjugate gradient solvers.</p>
+              <div class="project-links">
+                <a href="docs/adjoint-matlab-optimization.html">Read note</a>
+                <a href="docs/adjoint-matlab-optimization.en.md">Markdown</a>
+                <a href="https://github.com/zhugx-zju/adjoint-method-Matlab">GitHub</a>
+              </div>
+            </div>
+          </li>
+          <li class="paper">
+            <span class="year">2025</span>
+            <div>
+              <p class="eyebrow">CAE &amp; Automation · EN / ZH</p>
+              <h3><a href="docs/chtc-abaqus-uel-pipeline.html">Abaqus Fortran UEL Development &amp; Batch Simulation Pipeline (CHTC)</a></h3>
+              <p>Pipeline notes on developing a 2D isoparametric graded Fortran UEL element, automating <code>CPS4</code>-to-UEL <code>.inp</code> rewriting, concurrency-controlled batch job submission, and <code>odbAccess</code> displacement extraction into NumPy training datasets.</p>
+              <div class="project-links">
+                <a href="docs/chtc-abaqus-uel-pipeline.html">Read note</a>
+                <a href="docs/chtc-abaqus-uel-pipeline.en.md">Markdown</a>
+                <a href="https://github.com/zhugx-zju/CHTC">GitHub</a>
+              </div>
+            </div>
+          </li>
+          <li class="paper">
+            <span class="year">2026</span>
+            <div>
+              <p class="eyebrow">Server &amp; Infra · EN / ZH</p>
+              <h3><a href="docs/ubuntu-gpu-server-guide.html">Ubuntu Deep Learning Server Setup &amp; Operations Guide</a></h3>
               <p>A practical setup and usage manual for a multi-user Ubuntu + RTX 4090 deep learning workstation, covering dual-NIC routing, key-only SSH, Docker + NVIDIA Container Toolkit, isolated per-user containers with Python <code>venv</code>, VS Code Remote, and <code>tmux</code> background training.</p>
               <div class="project-links">
                 <a href="docs/ubuntu-gpu-server-guide.html">Read guide</a>
-                <a href="docs/ubuntu-gpu-server-guide.md">Markdown source</a>
+                <a href="docs/ubuntu-gpu-server-guide.en.md">Markdown</a>
               </div>
             </div>
           </li>

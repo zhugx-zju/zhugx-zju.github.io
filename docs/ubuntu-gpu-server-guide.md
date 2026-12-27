@@ -583,7 +583,53 @@ tail -f train.log
   ```
 * **磁盘检查**：在宿主机运行 `df -h / /home` 与 `docker system df` 查看空间占用（切勿执行 `docker system prune -a`，以免误删公共镜像）。
 
-### 2. 可选：在容器内编译安装其他版本 Python
+### 2. 新成员标准化开通 SOP（管理员速查）
+
+为新成员（以 `member01` 为例）开通同款标准化环境时，遵循以下最小权限与无损复刻流程：
+
+1. **宿主机账号隔离与全局桌面扩展共享**（不授予宿主机 `sudo` 权限，仅加入 `docker` 组）：
+   ```bash
+   sudo adduser --disabled-password --gecos "" member01
+   sudo usermod -aG docker member01
+   sudo chmod 700 /home/member01
+   sudo -u member01 mkdir -p /home/member01/work/{projects,setup,container-home}
+
+   # 将管理员已安装的 GNOME 监控扩展共享至系统全局目录（仅需执行一次）
+   sudo mkdir -p /usr/share/gnome-shell/extensions
+   sudo cp -rn /home/alice/.local/share/gnome-shell/extensions/* /usr/share/gnome-shell/extensions/ 2>/dev/null || true
+   sudo chmod -R a+rX /usr/share/gnome-shell/extensions/
+   ```
+2. **SSH 公钥无损录入与单行校验**（推荐成员用 `ssh-keygen -t ed25519 -a 64 -N '""'` 生成后直接发送 `.pub` 文件，避免复制粘贴引入换行）：
+   ```bash
+   sudo install -d -o member01 -g member01 -m 0700 /home/member01/.ssh
+   sudo cp /tmp/id_ed25519_gpu_member01.pub /home/member01/.ssh/authorized_keys
+   sudo chown member01:member01 /home/member01/.ssh/authorized_keys
+   sudo chmod 600 /home/member01/.ssh/authorized_keys
+   rm -f /tmp/id_ed25519_gpu_member01.pub
+
+   # 校验公钥为严格单行（输出应为 1），随后追加到 AllowUsers 并原子重载 SSH
+   sudo wc -l /home/member01/.ssh/authorized_keys
+   sudo /usr/sbin/sshd -t && sudo systemctl reload ssh.service
+   ```
+3. **标准科学计算基线复刻与联合验证**（创建 `member01-torch` 容器并装好 PyTorch 与 `torch-constraints.txt` 后执行）：
+   ```bash
+   cat <<'EOF' > /workspace/setup/requirements.txt
+   numpy==2.3.5
+   scipy==1.16.3
+   matplotlib==3.10.7
+   pandas==2.3.3
+   pyxlsb==1.0.10
+   openpyxl==3.1.5
+   torch==2.14.1
+   EOF
+
+   python -m pip install -c /workspace/setup/torch-constraints.txt -r /workspace/setup/requirements.txt
+   python -m pip check
+   python -c "import sys, torch, numpy, scipy, matplotlib, pandas, pyxlsb, openpyxl; print('Python:', sys.version.split()[0], '| PyTorch:', torch.__version__, '| CUDA:', torch.cuda.is_available(), '| All imports OK')"
+   python -m pip freeze > /workspace/setup/requirements.lock.txt
+   ```
+
+### 3. 可选：在容器内编译安装其他版本 Python
 
 * **Python 官方源码下载页**：https://www.python.org/downloads/
 

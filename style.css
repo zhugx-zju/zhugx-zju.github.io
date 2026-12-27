@@ -171,6 +171,30 @@ figcaption { color: var(--muted); font-size: .9rem; }
 }
 .doc-table th { color: var(--ink); background: var(--tint); font-weight: 700; }
 .doc-table td { color: var(--muted); }
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  overflow: hidden;
+  background: var(--tint);
+}
+.lang-switch button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 .82rem/1 var(--sans);
+  padding: .42rem .7rem;
+  cursor: pointer;
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--dark);
+}
+body[data-lang="en"] .lang-zh { display: none; }
+body[data-lang="zh"] .lang-en { display: none; }
 .education { margin-bottom: 0; }
 .education dt { font-weight: 700; }
 .education dt:not(:first-child) { margin-top: .75rem; }

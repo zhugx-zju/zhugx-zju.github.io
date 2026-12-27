@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ubuntu 深度学习服务器配置与使用操作手册：双网卡路由、SSH 密钥登录、NVIDIA 驱动、Docker GPU 容器、PyTorch venv 与 VS Code Remote 开发流程。">
-  <title>Ubuntu 深度学习服务器配置与使用操作手册 | Gengxuan Zhu</title>
+  <meta name="description" content="Ubuntu Deep Learning Server Setup &amp; Operations Guide: dual-NIC routing, key-only SSH, NVIDIA driver, Docker GPU containers, PyTorch venv, and VS Code Remote.">
+  <title>Ubuntu Deep Learning Server Setup &amp; Operations Guide | Gengxuan Zhu</title>
   <link rel="canonical" href="https://zhugx-zju.github.io/docs/ubuntu-gpu-server-guide.html">
-  <link rel="stylesheet" href="../style.css?v=docs-1">
+  <link rel="stylesheet" href="../style.css?v=docs-2">
 </head>
-<body class="doc-page">
-  <a class="skip-link" href="#main">跳转到正文</a>
+<body class="doc-page" data-lang="en" data-default-lang="en"
+  data-title-en="Ubuntu Deep Learning Server Setup &amp; Operations Guide | Gengxuan Zhu"
+  data-title-zh="Ubuntu 深度学习服务器配置与使用操作手册 | Gengxuan Zhu">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-inner">
       <a href="../index.html" class="wordmark">Gengxuan Zhu</a>
@@ -19,6 +21,10 @@
         <a href="../index.html#docs">Docs</a>
         <a href="../index.html#about">About</a>
         <a class="header-github" href="https://github.com/zhugx-zju">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -26,21 +32,42 @@
   <main id="main">
     <section class="doc-hero" id="top">
       <div class="shell">
-        <p class="eyebrow">Docs &amp; Notes · 深度学习服务器运维</p>
-        <h1>Ubuntu 深度学习服务器配置与使用操作手册</h1>
-        <p class="doc-lead">适用环境：Ubuntu Desktop 26.04.1（宿主机） / NVIDIA RTX 4090 / Docker Engine + NVIDIA Container Toolkit / VS Code Remote。宿主机统一维护网络、SSH 远程访问、显卡驱动与 Docker 基础镜像；每位成员拥有独立的 Linux 账号与长期运行的专属容器（如 <code>alice-torch</code>），在容器内通过 <code>venv</code> 隔离各自项目的 Python 与 PyTorch 环境，不使用 Conda。</p>
-        <div class="actions">
-          <a class="button" href="ubuntu-gpu-server-guide.md" download>下载 Markdown 原文</a>
-          <a class="text-link" href="ubuntu-gpu-server-guide.md">查看原始 Markdown</a>
-          <a class="text-link" href="../index.html#docs">返回主页文档资料</a>
+        <p class="eyebrow">Docs &amp; Notes · Server &amp; Infra</p>
+        <div class="lang-en">
+          <h1>Ubuntu Deep Learning Server Setup &amp; Operations Guide</h1>
+          <p class="doc-lead">Target stack: Ubuntu Desktop 26.04.1 (Host) / NVIDIA RTX 4090 / Docker Engine + NVIDIA Container Toolkit / VS Code Remote. The host centrally manages networking, key-only SSH, GPU drivers, and a shared Docker base image; each user gets an isolated Linux account and a long-running personal container (e.g., <code>alice-torch</code>) with Python <code>venv</code> isolation (no Conda).</p>
+          <div class="actions">
+            <a class="button" href="ubuntu-gpu-server-guide.en.md" download>Download Markdown</a>
+            <a class="text-link" href="../index.html#docs">Back to Docs &amp; Notes</a>
+          </div>
+        </div>
+        <div class="lang-zh">
+          <h1>Ubuntu 深度学习服务器配置与使用操作手册</h1>
+          <p class="doc-lead">适用环境：Ubuntu Desktop 26.04.1（宿主机） / NVIDIA RTX 4090 / Docker Engine + NVIDIA Container Toolkit / VS Code Remote。宿主机统一维护网络、SSH 远程访问、显卡驱动与 Docker 基础镜像；每位成员拥有独立的 Linux 账号与长期运行的专属容器（如 <code>alice-torch</code>），在容器内通过 <code>venv</code> 隔离各自项目的 Python 与 PyTorch 环境，不使用 Conda。</p>
+          <div class="actions">
+            <a class="button" href="ubuntu-gpu-server-guide.md" download>下载 Markdown 原文</a>
+            <a class="text-link" href="../index.html#docs">返回主页文档资料</a>
+          </div>
         </div>
       </div>
     </section>
 
     <div class="shell doc-layout">
-      <aside class="doc-toc" aria-label="文档目录">
-        <h2 class="eyebrow">目录</h2>
-        <ol>
+      <aside class="doc-toc" aria-label="Table of contents">
+        <h2 class="eyebrow"><span class="lang-en">Contents</span><span class="lang-zh">目录</span></h2>
+        <ol class="lang-en">
+          <li><a href="#sec-1">1. Directory &amp; Bind-Mount Layout</a></li>
+          <li><a href="#sec-2">2. Host Setup &amp; Dual-NIC Routing</a></li>
+          <li><a href="#sec-3">3. User Permissions &amp; Key-Only SSH</a></li>
+          <li><a href="#sec-4">4. NVIDIA Driver, Docker &amp; Toolkit</a></li>
+          <li><a href="#sec-5">5. Base Image &amp; Personal Container</a></li>
+          <li><a href="#sec-6">6. Python venv &amp; PyTorch Setup</a></li>
+          <li><a href="#sec-7">7. VS Code Remote Workflow</a></li>
+          <li><a href="#sec-8">8. Detached Training &amp; Result Sync</a></li>
+          <li><a href="#sec-9">9. Maintenance &amp; Custom Python</a></li>
+          <li><a href="#sec-appendix">Appendix: Linux Cheat Sheet</a></li>
+        </ol>
+        <ol class="lang-zh">
           <li><a href="#sec-1">一、目录结构与数据挂载规范</a></li>
           <li><a href="#sec-2">二、宿主机基础环境与网络准备</a></li>
           <li><a href="#sec-3">三、用户权限与 SSH 密钥连接</a></li>
@@ -56,61 +83,53 @@
 
       <article class="doc-content">
         <blockquote class="doc-callout">
-          <p><strong>【阅读说明】</strong>全文以示例管理员账号 <code>alice</code>、示例内网 IP <code>10.0.10.100</code> 为完整演示案例（文中涉及的用户名、IP 地址、网关、网络名称均已脱敏为示例占位符）。凡是需要<strong>其他成员</strong>或<strong>不同项目</strong>根据实际情况修改的参数（如用户名、容器名、IP 地址、项目目录、PyTorch/CUDA 版本），均已用 <strong>【个性化调整】</strong> 醒目标注。</p>
+          <p class="lang-en"><strong>Note:</strong> All usernames (<code>alice</code>), IP addresses (<code>10.0.10.100</code>), gateways, and network profile names in this guide are sanitized placeholder examples. Replace them with your actual environment values wherever marked <strong>[Customize]</strong>.</p>
+          <p class="lang-zh"><strong>【阅读说明】</strong>全文以示例管理员账号 <code>alice</code>、示例内网 IP <code>10.0.10.100</code> 为完整演示案例（文中涉及的用户名、IP 地址、网关、网络名称均已脱敏为示例占位符）。凡是需要<strong>其他成员</strong>或<strong>不同项目</strong>根据实际情况修改的参数，均已用 <strong>【个性化调整】</strong> 醒目标注。</p>
         </blockquote>
 
         <section id="sec-1">
-          <h2>一、目录结构与数据挂载规范</h2>
-          <p>宿主机直接将个人工作区 <code>/home/&lt;用户名&gt;/work</code> 挂载至容器内的 <code>/workspace</code>。<strong>各项目（如 <code>FE-GIN</code>、<code>my_project_b</code>）直接整体放入 <code>projects/</code> 下，项目内部自行存放数据、模型与输出结果，不在外层额外建立分散的 <code>data</code> 和 <code>results</code> 目录</strong>。</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>下方路径中的 <code>alice</code> 需替换为成员各自的 Linux 用户名；<code>projects/</code> 下的子文件夹名称按各自的实际项目名称存放即可。</p>
-          </blockquote>
-          <pre><code>宿主机路径                                   容器内路径           说明
-/home/alice/work/                       ──&gt; /workspace/         个人工作总目录（核心挂载点）
+          <h2><span class="lang-en">1. Directory &amp; Bind-Mount Layout</span><span class="lang-zh">一、目录结构与数据挂载规范</span></h2>
+          <p class="lang-en">Each user's host directory <code>/home/&lt;user&gt;/work</code> is bind-mounted directly to <code>/workspace</code> inside their personal container. Each project (e.g., <code>FE-GIN</code>, <code>my_project_b</code>) lives intact under <code>projects/</code> and manages its own data, checkpoints, and outputs internally.</p>
+          <p class="lang-zh">宿主机直接将个人工作区 <code>/home/&lt;用户名&gt;/work</code> 挂载至容器内的 <code>/workspace</code>。<strong>各项目（如 <code>FE-GIN</code>、<code>my_project_b</code>）直接整体放入 <code>projects/</code> 下，项目内部自行存放数据、模型与输出结果，不在外层额外建立分散的 <code>data</code> 和 <code>results</code> 目录</strong>。</p>
+          <pre><code>Host Path                                    Container Path      Notes
+/home/alice/work/                       ──&gt; /workspace/         Personal workspace (bind mount)
 ├── projects/                           ──&gt; /workspace/projects/
-│   ├── FE-GIN/                         ──&gt; 完整项目目录 1（保留原项目结构，内部自管数据与结果）
-│   │   ├── data/                       ──&gt; 项目自带数据
-│   │   ├── trained_models/             ──&gt; 项目训练模型
-│   │   ├── results/                    ──&gt; 项目输出结果
+│   ├── FE-GIN/                         ──&gt; Project 1 (self-contained data/models/results)
+│   │   ├── data/
+│   │   ├── trained_models/
+│   │   ├── results/
 │   │   └── requirements.txt
-│   └── my_project_b/                   ──&gt; 完整项目目录 2
-├── setup/                              ──&gt; /workspace/setup/   依赖清单、锁文件与环境记录
-├── .venv/                              ──&gt; /workspace/.venv/   个人 Python 虚拟环境（PyTorch 等）
-└── container-home/                     ──&gt; /home/alice/        容器内用户家目录（VS Code 配置等）
+│   └── my_project_b/                   ──&gt; Project 2
+├── setup/                              ──&gt; /workspace/setup/   Lockfiles &amp; constraints
+├── .venv/                              ──&gt; /workspace/.venv/   Python virtual environment
+└── container-home/                     ──&gt; /home/alice/        Container home (VS Code server)
 
-/srv/public/                            ──&gt; /public/ (只读)     全组共享公共数据集（管理员维护）
-/srv/docker-base/                       ──&gt; (仅宿主机)          公共基础镜像的 Dockerfile 目录</code></pre>
+/srv/public/                            ──&gt; /public/ (ro)       Shared read-only datasets
+/srv/docker-base/                       ──&gt; (host only)         Shared base Dockerfile</code></pre>
           <blockquote class="doc-callout">
-            <p><strong>数据持久性说明</strong>：关闭终端、停止或重启容器均不会丢失任何数据；即使误删容器，挂载在 <code>/workspace</code> 下的代码、项目数据及 <code>.venv</code> 依然安全保存在宿主机硬盘中。</p>
+            <p class="lang-en"><strong>Persistence:</strong> Closing terminals, stopping, or even removing a container never deletes files under <code>/workspace</code>—all code, data, and <code>.venv</code> remain safely on the host disk.</p>
+            <p class="lang-zh"><strong>数据持久性说明</strong>：关闭终端、停止或重启容器均不会丢失任何数据；即使误删容器，挂载在 <code>/workspace</code> 下的代码、项目数据及 <code>.venv</code> 依然安全保存在宿主机硬盘中。</p>
           </blockquote>
         </section>
 
         <section id="sec-2">
-          <h2>二、宿主机基础环境与网络准备</h2>
-          <p class="doc-meta-tag">执行位置：宿主机本地终端（仅管理员配置一次）</p>
+          <h2><span class="lang-en">2. Host Setup &amp; Dual-NIC Routing</span><span class="lang-zh">二、宿主机基础环境与网络准备</span></h2>
+          <p class="doc-meta-tag"><span class="lang-en">Run on: Host local terminal (Admin, one-time)</span><span class="lang-zh">执行位置：宿主机本地终端（仅管理员配置一次）</span></p>
 
-          <h3>1. 系统检查与基础工具安装</h3>
-          <pre><code># 查看当前登录账号、Ubuntu 版本、网卡 IP 及磁盘空间
-whoami
+          <h3><span class="lang-en">2.1 System Inspection &amp; Base Packages</span><span class="lang-zh">1. 系统检查与基础工具安装</span></h3>
+          <pre><code>whoami
 cat /etc/os-release
 ip -br address
 df -h / /home
 
-# 更新软件列表并安装基础维护工具（宿主机源需匹配 26.04 resolute）
 sudo apt update
 sudo apt install -y ca-certificates curl gnupg git nano openssh-server ubuntu-drivers-common</code></pre>
 
-          <h3>2. 双网卡配置（有线 SSH、Wi-Fi 下载）</h3>
-          <p class="doc-meta-tag">执行位置：Ubuntu 宿主机本地终端，由管理员配置</p>
-          <p>成员统一 SSH 到服务器的有线地址 <code>10.0.10.100</code>（示例地址）。服务器根据回包的源地址使用有线路由表，客户端换 IP 或网段时无需逐台添加路由。普通公网 IPv4 流量优先走 Wi-Fi，有线保留为备用默认出口。</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>示例中假设有线连接名为 <code>wired-eth</code>（网卡 <code>eno1</code>），无线连接名为 <code>Campus-WiFi</code>（网卡 <code>wlp0s20f3</code>），有线地址为 <code>10.0.10.100/24</code>，有线网关为 <code>10.0.10.1</code>。部署前请先核对实际连接名、网卡名、地址、网段和网关。迁移到其他主机时，确认路由表 <code>100</code> 和规则优先级 <code>10000</code> 可用后再套用命令。</p>
-          </blockquote>
-          <p>先确认有线连接已配置正确的地址和网关，且只接有线时能够 SSH 登录。重新激活有线配置可能短暂中断 SSH，请在服务器本机操作。</p>
+          <h3><span class="lang-en">2.2 Dual-NIC Policy Routing (Wired SSH + Wi-Fi Internet)</span><span class="lang-zh">2. 双网卡配置（有线 SSH、Wi-Fi 下载）</span></h3>
+          <p class="lang-en">Users SSH to the server's wired IP <code>10.0.10.100</code>. Source-based policy routing (table <code>100</code>) ensures all SSH return traffic leaves via the wired gateway <code>10.0.10.1</code> regardless of client subnet or VPN, while general IPv4 internet downloads prefer Wi-Fi (metric <code>50</code> vs. wired <code>600</code>).</p>
+          <p class="lang-zh">成员统一 SSH 到服务器的有线地址 <code>10.0.10.100</code>（示例地址）。服务器根据回包的源地址使用有线路由表 <code>100</code>，客户端换 IP 或通过 VPN 访问时无需逐台加路由；普通公网 IPv4 流量优先走 Wi-Fi（metric <code>50</code>），有线（<code>600</code>）作为备用出口。</p>
           <pre><code>nmcli -f NAME,TYPE,DEVICE connection show
 ip -br -4 addr
-ip -4 route
-ip -4 rule show
 
 sudo nmcli connection modify id wired-eth \
   ipv4.route-metric 600 \
@@ -121,97 +140,58 @@ sudo nmcli connection modify id Campus-WiFi ipv4.route-metric 50
 sudo nmcli connection up id wired-eth
 sudo nmcli radio wifi on
 sudo nmcli connection up id Campus-WiFi</code></pre>
-          <p>表 <code>100</code> 包含有线直连网段和经有线网关的默认路由。源地址为服务器有线 IP 的流量使用表 <code>100</code>，包括发往内网客户端或校外 VPN 客户端的 SSH 回包。Wi-Fi 的 metric 为 <code>50</code>，优先于有线的 <code>600</code>。</p>
-          <p>两张网卡均在线后，在宿主机检查：</p>
+          <p class="lang-en">Verify return-path routing and public internet reachability:</p>
+          <p class="lang-zh">两张网卡均在线后，在宿主机检查回程路由与公网下载：</p>
           <pre><code>ip -4 rule show
 ip -4 route show table 100
-# 用任一跨网段客户端 IPv4 替换示例地址 10.0.20.45。此命令只查询路由。
 ip -4 route get 10.0.20.45 from 10.0.10.100
 ip -4 route get 1.1.1.1
 curl -4 -fsS --max-time 15 -o /dev/null -w 'HTTP %{http_code}\n' \
   https://archive.ubuntu.com/ubuntu/dists/resolute/Release</code></pre>
-          <p>预期 SSH 回程显示 <code>via 10.0.10.1 dev eno1 table 100</code>，公网路由显示 <code>dev wlp0s20f3</code>，下载测试返回 <code>HTTP 200</code>。最后用不同客户端分别验证内网直连和校外 VPN 登录，两种方式都连接服务器有线 IP。若启用 Wi-Fi 后 SSH 断开，可在服务器本机运行 <code>sudo nmcli radio wifi off</code>，先用单有线恢复访问。</p>
 
-          <h3>3. 电源与 Windows RDP 远程桌面（可选）</h3>
-          <ul>
-            <li><strong>防止休眠</strong>：打开 Ubuntu <code>设置 -&gt; 电源</code>，关闭自动挂起（Automatic Suspend），避免空闲时休眠断网。</li>
-            <li><strong>开启 RDP 远程桌面（如需图形界面操作）</strong>：
-              <ol>
-                <li>在 Ubuntu <code>设置 -&gt; 系统 -&gt; 远程桌面</code> 中启用桌面共享并设置强连接密码。</li>
-                <li>放行防火墙 3389 端口并重启桌面服务：
-                  <pre><code>sudo ufw allow 3389/tcp
+          <h3><span class="lang-en">2.3 Power Management &amp; Optional RDP</span><span class="lang-zh">3. 电源与 Windows RDP 远程桌面（可选）</span></h3>
+          <ul class="lang-en">
+            <li>Disable Automatic Suspend in Ubuntu <code>Settings -&gt; Power</code>.</li>
+            <li>For optional GUI access via RDP, enable Remote Desktop in Settings and open port <code>3389/tcp</code>:</li>
+          </ul>
+          <ul class="lang-zh">
+            <li>在 Ubuntu <code>设置 -&gt; 电源</code> 中关闭自动挂起（Automatic Suspend），避免空闲断网。</li>
+            <li>如需图形界面操作，在 <code>设置 -&gt; 系统 -&gt; 远程桌面</code> 开启共享并放行 3389 端口：</li>
+          </ul>
+          <pre><code>sudo ufw allow 3389/tcp
 systemctl --user restart gnome-remote-desktop
 grdctl status</code></pre>
-                </li>
-                <li>Windows 端使用 <code>.rdp</code> 配置文件即可远程连接。</li>
-              </ol>
-            </li>
-          </ul>
         </section>
 
         <section id="sec-3">
-          <h2>三、配置用户权限与 SSH 密钥远程连接</h2>
-          <p><em>（注：本方案不建立额外用户分组，直接为每个用户独立设置目录权限与 SSH 访问白名单。）</em></p>
-
-          <h3>1. 创建账号（新成员）与配置目录权限</h3>
-          <p class="doc-meta-tag">执行位置：宿主机终端</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong></p>
-            <ul>
-              <li>管理员 <code>alice</code> 账号在装系统时已存在，<strong>跳过 <code>adduser</code> 步骤</strong>；</li>
-              <li>为其他新成员（如 <code>member01</code>）开通时，先执行 <code>sudo adduser --disabled-password --gecos "" member01</code> 创建账号，再将下方命令中的 <code>alice</code> 全部替换为 <code>member01</code>。</li>
-            </ul>
-          </blockquote>
-          <pre><code># （仅新增成员时执行）创建无密码 Linux 账号
+          <h2><span class="lang-en">3. User Permissions &amp; Key-Only SSH</span><span class="lang-zh">三、配置用户权限与 SSH 密钥远程连接</span></h2>
+          <h3><span class="lang-en">3.1 Account Provisioning &amp; Host Isolation</span><span class="lang-zh">1. 创建账号（新成员）与配置目录权限</span></h3>
+          <pre><code># For new members only:
 # sudo adduser --disabled-password --gecos "" member01
 
-# 创建公共数据目录（全组只需执行一次）
 sudo install -d -o root -g root -m 0755 /srv/public
-
-# 隔离宿主机家目录权限，防止其他普通用户窥探
 sudo chmod 700 /home/alice
+sudo -u alice mkdir -p /home/alice/work/projects /home/alice/work/setup /home/alice/work/container-home
 
-# 创建精简工作目录结构
-sudo -u alice mkdir -p \
-  /home/alice/work/projects \
-  /home/alice/work/setup \
-  /home/alice/work/container-home
-
-# 启动 SSH 服务并设置开机自启（全组只需执行一次）
 sudo systemctl enable --now ssh.service
-
-# 启用防火墙并放行 SSH（22端口）
 sudo ufw allow OpenSSH
 sudo ufw enable
-sudo ufw status
-
-# 查看服务器 SSH 主机指纹（首次连接时用于核对）
 sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre>
 
-          <h3>2. 在个人电脑生成 SSH 密钥并上传公钥</h3>
-          <p class="doc-meta-tag">执行位置：成员各自的个人电脑 Windows PowerShell</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>每位成员必须在<strong>自己的电脑</strong>上生成独立密钥，切勿共用私钥！建议将文件名中的 <code>alice</code> 替换为自己的用户名（如 <code>id_ed25519_gpu_member01</code>）。</p>
-          </blockquote>
+          <h3><span class="lang-en">3.2 Client Key Generation &amp; Public Key Install</span><span class="lang-zh">2. 在个人电脑生成 SSH 密钥并上传公钥</span></h3>
+          <p class="doc-meta-tag"><span class="lang-en">Run on: Client Windows PowerShell</span><span class="lang-zh">执行位置：个人电脑 Windows PowerShell</span></p>
           <pre><code>New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
-# 生成 ed25519 密钥（可按提示设置私钥口令，或直接回车留空）
 ssh-keygen -t ed25519 -a 64 -f "$env:USERPROFILE\.ssh\id_ed25519_gpu_alice"
-
-# 显示公钥内容，复制输出的整行文本发给管理员（或自行粘贴）
 Get-Content "$env:USERPROFILE\.ssh\id_ed25519_gpu_alice.pub"</code></pre>
-          <p class="doc-meta-tag">执行位置：宿主机终端（将公钥录入对应用户账号，注意替换 <code>alice</code>）</p>
+          <p class="doc-meta-tag"><span class="lang-en">Run on: Host terminal</span><span class="lang-zh">执行位置：宿主机终端</span></p>
           <pre><code>sudo install -d -o alice -g alice -m 0700 /home/alice/.ssh
-sudo nano /home/alice/.ssh/authorized_keys   # 将复制的公钥整行粘贴进去并保存
-
+sudo nano /home/alice/.ssh/authorized_keys
 sudo chown alice:alice /home/alice/.ssh/authorized_keys
 sudo chmod 600 /home/alice/.ssh/authorized_keys</code></pre>
 
-          <h3>3. 配置免密快捷登录并禁用密码认证</h3>
-          <p class="doc-meta-tag">执行位置：个人电脑 Windows PowerShell</p>
-          <pre><code>notepad "$env:USERPROFILE\.ssh\config"</code></pre>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>写入以下内容时，其他成员需修改 <code>Host</code> 别名、<code>HostName</code> 服务器实际 IP、<code>User</code> 用户名以及 <code>IdentityFile</code> 密钥文件名。</p>
-          </blockquote>
+          <h3><span class="lang-en">3.3 SSH Config &amp; Hardening (Disable Passwords &amp; Root)</span><span class="lang-zh">3. 配置免密快捷登录并禁用密码认证</span></h3>
+          <p class="lang-en">Add to <code>~/.ssh/config</code> on the client (connect directly on LAN/campus network, or via institutional VPN when off-campus):</p>
+          <p class="lang-zh">在客户端 <code>~/.ssh/config</code> 中添加别名配置（校内/内网直连，校外先登录校园 VPN 再用同一别名连接）：</p>
           <pre><code>Host gpu-alice
     HostName 10.0.10.100
     User alice
@@ -219,18 +199,11 @@ sudo chmod 600 /home/alice/.ssh/authorized_keys</code></pre>
     IdentityFile ~/.ssh/id_ed25519_gpu_alice
     IdentitiesOnly yes
     ServerAliveInterval 30</code></pre>
-          <p>成员按所处网络选择接入方式。两种方式均使用服务器有线地址 <code>10.0.10.100</code> 和 <code>Port 22</code>。</p>
-          <ul>
-            <li><strong>校内 / 内网</strong>：接入校园网或实验室局域网后，直接使用配置好的 SSH 别名登录。</li>
-            <li><strong>校外</strong>：先使用个人账号登录所在机构的校园 VPN（如 RVPN / aTrust 客户端），再使用同一个 SSH 别名登录。成员需具有该服务器的访问权限，并已登记自己的 SSH 公钥。若内网可连、校外已登录 VPN 仍超时，请联系所在单位 IT 服务台核对 VPN 到 <code>&lt;服务器IP&gt;:22</code> 的可达性。</li>
-          </ul>
-          <p>测试纯密钥登录：</p>
-          <pre><code>ssh -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no gpu-alice</code></pre>
-          <p class="doc-meta-tag">执行位置：宿主机 SSH 终端（确认密钥登录成功后，禁用密码登录与 Root 远程登录，仅放行白名单用户）</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>日后每新增一位成员，必须将其用户名追加到下方 <code>AllowUsers</code> 后面（用空格分隔，例如 <code>AllowUsers alice member01 member02</code>）并重载 SSH 服务，否则新成员无法连接。</p>
-          </blockquote>
-          <pre><code>sudo tee /etc/ssh/sshd_config.d/00-server-security.conf &gt;/dev/null &lt;&lt;'EOF'
+          <p class="lang-en">Verify key-only login, then enforce <code>AllowUsers</code> whitelist and disable password/root authentication on the host:</p>
+          <p class="lang-zh">验证纯密钥登录成功后，在宿主机禁用密码与 Root 登录，并设置 <code>AllowUsers</code> 白名单：</p>
+          <pre><code>ssh -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no gpu-alice
+
+sudo tee /etc/ssh/sshd_config.d/00-server-security.conf &gt;/dev/null &lt;&lt;'EOF'
 PubkeyAuthentication yes
 AuthenticationMethods publickey
 PasswordAuthentication no
@@ -242,38 +215,27 @@ AllowTcpForwarding local
 AllowStreamLocalForwarding local
 EOF
 
-# 检查配置语法并重载 SSH 服务
 sudo /usr/sbin/sshd -t
 sudo systemctl reload ssh.service</code></pre>
         </section>
 
         <section id="sec-4">
-          <h2>四、安装 NVIDIA 驱动、Docker 与 CUDA 容器环境</h2>
-          <p class="doc-meta-tag">执行位置：宿主机 SSH 终端（全组只需管理员配置一次）</p>
-
-          <h3>1. 安装 NVIDIA 显卡驱动与监控工具</h3>
-          <pre><code># 检查显卡驱动是否已就绪
-nvidia-smi</code></pre>
-          <p>若未正常显示 RTX 4090，安装推荐驱动并重启：</p>
-          <pre><code>sudo apt install -y linux-headers-$(uname -r)
+          <h2><span class="lang-en">4. NVIDIA Driver, Docker Engine &amp; Container Toolkit</span><span class="lang-zh">四、安装 NVIDIA 驱动、Docker 与 CUDA 容器环境</span></h2>
+          <h3><span class="lang-en">4.1 NVIDIA Driver &amp; Monitoring</span><span class="lang-zh">1. 安装 NVIDIA 显卡驱动与监控工具</span></h3>
+          <pre><code>nvidia-smi
+# If driver is missing:
+sudo apt install -y linux-headers-$(uname -r)
 sudo ubuntu-drivers install
-sudo reboot</code></pre>
-          <p>重启并重新 SSH 登录后，安装常用硬件监控工具：</p>
-          <pre><code>nvidia-smi   # 确认 RTX 4090 与 24GB 显存正常显示
-sudo apt install -y nvtop lm-sensors gnome-shell-extension-manager gir1.2-gtop-2.0</code></pre>
-          <p><em>（日常可在宿主机运行 <code>nvtop</code> 实时监控显存与 GPU 进程，运行 <code>sensors</code> 查看硬件温度。）</em></p>
+sudo reboot
 
-          <h3>2. 安装官方 Docker Engine 并授权用户</h3>
-          <ul>
-            <li><strong>官方安装文档</strong>：<a href="https://docs.docker.com/engine/install/ubuntu/">docs.docker.com/engine/install/ubuntu/</a></li>
-            <li><strong>运行参数与数据挂载文档</strong>：<a href="https://docs.docker.com/engine/containers/run/">docs.docker.com/engine/containers/run/</a></li>
-          </ul>
-          <pre><code># 添加 Docker 官方 GPG 密钥
-sudo install -m 0755 -d /etc/apt/keyrings
+# After reboot:
+sudo apt install -y nvtop lm-sensors gnome-shell-extension-manager gir1.2-gtop-2.0</code></pre>
+
+          <h3><span class="lang-en">4.2 Docker Engine &amp; User Group</span><span class="lang-zh">2. 安装官方 Docker Engine 并授权用户</span></h3>
+          <pre><code>sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# 写入官方仓库源
 sudo tee /etc/apt/sources.list.d/docker.sources &gt;/dev/null &lt;&lt;EOF
 Types: deb
 URIs: https://download.docker.com/linux/ubuntu
@@ -283,79 +245,39 @@ Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 
-# 安装 Docker Engine 及插件
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo systemctl enable --now docker</code></pre>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>每位需要使用 Docker 的成员都需执行一次以下命令加入 <code>docker</code> 组（将 <code>alice</code> 替换为对应用户名，重新登录 SSH 后生效）：</p>
-          </blockquote>
-          <pre><code>sudo usermod -aG docker alice</code></pre>
+sudo systemctl enable --now docker
+sudo usermod -aG docker alice</code></pre>
 
-          <h3>3. 安装 NVIDIA Container Toolkit（打通容器 GPU）</h3>
-          <ul>
-            <li><strong>官方安装文档</strong>：<a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html</a></li>
-          </ul>
-          <pre><code># 添加容器工具包仓库密钥与源
-curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/lab-nvidia-container.gpg
+          <h3><span class="lang-en">4.3 NVIDIA Container Toolkit &amp; Verification</span><span class="lang-zh">3. 安装 NVIDIA Container Toolkit（打通容器 GPU）</span></h3>
+          <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/lab-nvidia-container.gpg
 sudo gpg --dearmor --yes -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg /tmp/lab-nvidia-container.gpg
 curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list -o /tmp/nvidia-container-toolkit.list
 sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' /tmp/nvidia-container-toolkit.list | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
 
-# 安装并配置 NVIDIA 运行时
 sudo apt update
 sudo apt install -y nvidia-container-toolkit
 sudo nvidia-ctk runtime configure --runtime=docker
-sudo systemctl restart docker</code></pre>
+sudo systemctl restart docker
 
-          <h4>配置国内镜像加速（可选）与状态联合验证</h4>
-          <p>如需配置镜像加速，编辑 <code>/etc/docker/daemon.json</code>（注意保留 <code>nvidia-ctk</code> 已写入的 <code>runtimes</code> 字段，切勿直接覆盖）：</p>
-          <pre><code>sudo nano /etc/docker/daemon.json</code></pre>
-          <p>参考合并内容如下：</p>
-          <pre><code>{
-    "runtimes": {
-        "nvidia": {
-            "args": [],
-            "path": "nvidia-container-runtime"
-        }
-    },
-    "registry-mirrors": [
-        "https://docker.m.daocloud.io",
-        "https://docker.nju.edu.cn",
-        "https://docker.mirrors.sjtug.sjtu.edu.cn"
-    ]
-}</code></pre>
-          <p>重启 Docker 并执行联合验证：</p>
-          <pre><code>sudo systemctl restart docker
-
-# 一键验证宿主机驱动与容器运行时状态
-nvidia-smi &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "NVIDIA driver OK" || (echo "NVIDIA driver issue"; exit 1)
-sudo docker info 2&gt;/dev/null | grep -q "Runtime.*nvidia" &amp;&amp; echo "NVIDIA Container Toolkit OK" || (echo "NVIDIA Container Toolkit not configured"; exit 1)
-
-# 运行一次性 GPU 测试容器
 sudo docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi</code></pre>
-          <p><em>（验证通过后，说明容器已完全打通宿主机的显卡驱动，无需在宿主机单独安装 CUDA Toolkit，容器内直接安装对应版本的 PyTorch 即可。）</em></p>
         </section>
 
         <section id="sec-5">
-          <h2>五、构建公共镜像并创建专属容器 (<code>alice-torch</code>)</h2>
-          <p class="doc-meta-tag">执行位置：宿主机 SSH 终端</p>
-
-          <h3>1. 构建全组共享的基础镜像 (<code>dev-base:ubuntu24.04-v1</code>)</h3>
-          <p><em>（全组只需构建一次，所有成员共享底层镜像层。）</em></p>
+          <h2><span class="lang-en">5. Shared Base Image &amp; Personal Container (<code>alice-torch</code>)</span><span class="lang-zh">五、构建公共镜像并创建专属容器 (<code>alice-torch</code>)</span></h2>
+          <h3><span class="lang-en">5.1 Build Shared Base Image (<code>dev-base:ubuntu24.04-v1</code>)</span><span class="lang-zh">1. 构建全组共享的基础镜像 (<code>dev-base:ubuntu24.04-v1</code>)</span></h3>
           <pre><code>sudo install -d -m 0755 /srv/docker-base
 
 sudo tee /srv/docker-base/Dockerfile &gt;/dev/null &lt;&lt;'EOF'
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
-# 安装基础系统工具与编译依赖
 RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
     ca-certificates curl wget gnupg git nano less build-essential pkg-config \
     procps unzip xz-utils tmux \
     &amp;&amp; rm -rf /var/lib/apt/lists/*
 
-# 释放基础镜像默认的 UID/GID 1000，避免与宿主机用户冲突
 RUN if id ubuntu &gt;/dev/null 2&gt;&amp;1; then userdel ubuntu; fi \
     &amp;&amp; if getent group ubuntu &gt;/dev/null; then groupdel ubuntu; fi
 
@@ -363,20 +285,14 @@ WORKDIR /workspace
 CMD ["sleep", "infinity"]
 EOF
 
-# 构建基础镜像
 sudo docker build -t dev-base:ubuntu24.04-v1 /srv/docker-base</code></pre>
 
-          <h3>2. 创建并启动个人专属容器</h3>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>为其他成员创建容器时，只需修改第一行的 <code>TARGET_USER=alice</code>（例如改为 <code>TARGET_USER=member01</code>），后续所有 UID、GID、挂载路径及容器名（<code>&lt;用户名&gt;-torch</code>）均会自动适配对应成员。</p>
-          </blockquote>
-          <pre><code># 指定目标用户名（其他成员请修改此处）
-TARGET_USER=alice
+          <h3><span class="lang-en">5.2 Launch Per-User Persistent Container</span><span class="lang-zh">2. 创建并启动个人专属容器</span></h3>
+          <pre><code>TARGET_USER=alice
 CONTAINER_NAME="${TARGET_USER}-torch"
 USER_UID=$(id -u "$TARGET_USER")
 USER_GID=$(id -g "$TARGET_USER")
 
-# 创建并启动长期容器
 sudo docker run -d \
   --name "$CONTAINER_NAME" \
   --restart unless-stopped \
@@ -392,209 +308,147 @@ sudo docker run -d \
   --mount type=bind,source=/srv/public,target=/public,readonly \
   dev-base:ubuntu24.04-v1
 
-# 在容器内部注册对应用户与组
 sudo docker exec --user root "$CONTAINER_NAME" groupadd --gid "$USER_GID" "$TARGET_USER"
 sudo docker exec --user root "$CONTAINER_NAME" useradd --no-create-home --uid "$USER_UID" --gid "$USER_GID" --home-dir "/home/$TARGET_USER" --shell /bin/bash "$TARGET_USER"
-
-# 检查容器用户身份（应显示 uid/gid 与宿主机完全一致）
 sudo docker exec "$CONTAINER_NAME" id</code></pre>
         </section>
 
         <section id="sec-6">
-          <h2>六、容器内配置 Python、PyTorch 与项目环境</h2>
-          <ul>
-            <li><strong>Python venv 官方文档</strong>：<a href="https://docs.python.org/3/library/venv.html">docs.python.org/3/library/venv.html</a></li>
-            <li><strong>PyTorch 版本与 CUDA 安装命令官网</strong>：<a href="https://pytorch.org/get-started/previous-versions/">pytorch.org/get-started/previous-versions/</a></li>
-          </ul>
-
-          <h3>1. 安装 Python 并进入个人容器</h3>
-          <p class="doc-meta-tag">执行位置：宿主机 SSH 终端（以下命令使用 <code>$(id -un)-torch</code>，会自动匹配当前登录用户的专属容器）</p>
+          <h2><span class="lang-en">6. Python <code>venv</code>, PyTorch &amp; Project Dependencies</span><span class="lang-zh">六、容器内配置 Python、PyTorch 与项目环境</span></h2>
+          <h3><span class="lang-en">6.1 Install Python &amp; Enter Container</span><span class="lang-zh">1. 安装 Python 并进入个人容器</span></h3>
           <pre><code>CONTAINER_NAME="$(id -un)-torch"
 docker start "$CONTAINER_NAME"
-
-# 在容器内安装 Python 3.12 与 venv 模块（若基础镜像未装 tmux 可顺便补装）
 docker exec --user root "$CONTAINER_NAME" apt-get update
 docker exec --user root "$CONTAINER_NAME" apt-get install -y python3 python3-venv python3-dev tmux
-
-# 以普通用户身份进入容器终端
 docker exec -it "$CONTAINER_NAME" bash</code></pre>
 
-          <h3>2. 创建虚拟环境并安装 GPU 版 PyTorch</h3>
-          <p class="doc-meta-tag">执行位置：容器内部终端</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong></p>
-            <ul>
-              <li>示例安装的是 <code>torch==2.14.1</code> (CUDA 12.6)。<strong>不同项目</strong>若需要特定版本的 PyTorch 或 CUDA（如 <code>cu118</code>、<code>cu121</code>、<code>cu124</code>），请查阅上方 PyTorch 官网替换安装命令；</li>
-              <li>若某成员拥有两个依赖完全冲突的项目，可在 <code>/workspace/</code> 下创建第二个虚拟环境（例如 <code>python3 -m venv /workspace/.venv-proj2</code>）进行隔离。</li>
-            </ul>
-          </blockquote>
-          <pre><code># 创建并激活个人虚拟环境
-python3 -m venv /workspace/.venv
+          <h3><span class="lang-en">6.2 Create <code>venv</code>, Install GPU PyTorch &amp; Pin Constraints</span><span class="lang-zh">2. 创建虚拟环境并安装 GPU 版 PyTorch</span></h3>
+          <pre><code>python3 -m venv /workspace/.venv
 source /workspace/.venv/bin/activate
 python -m pip install --upgrade pip setuptools wheel
 
-# 安装 PyTorch (按项目实际需求调整版本与 CUDA 源)
 python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
 
-# 纯 PyTorch GPU 算力与反向传播验证（此时尚未安装 numpy，仅使用原生 torch API 测试）
-python -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda); assert torch.cuda.is_available(), 'CUDA unavailable'; x = torch.ones((64, 64), device='cuda', requires_grad=True); y = (x * 2.0).sum(); y.backward(); print('Device:', torch.cuda.get_device_name(0), '| Grad check:', float(x.grad[0, 0]) == 2.0, '| GPU PASS')"
+python -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda); assert torch.cuda.is_available(); x = torch.ones((64, 64), device='cuda', requires_grad=True); (x * 2.0).sum().backward(); print('Device:', torch.cuda.get_device_name(0), '| GPU PASS')"
 
-# 生成 Torch 版本约束文件，防止后续安装其他库时意外覆盖 GPU 版 PyTorch
 python -c "import pathlib, torch; pathlib.Path('/workspace/setup/torch-constraints.txt').write_text('torch==' + str(torch.__version__) + '\n')"</code></pre>
 
-          <h3>3. 安装项目依赖并运行项目</h3>
-          <p class="doc-meta-tag">执行位置：已激活 <code>.venv</code> 的容器终端</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>将下方的 <code>FE-GIN</code> 与 <code>requirements.txt</code> 替换为成员实际的项目文件夹名称与依赖清单路径。</p>
-          </blockquote>
-          <pre><code># 激活虚拟环境
-source /workspace/.venv/bin/activate
-
-# 进入完整项目目录
+          <h3><span class="lang-en">6.3 Install Project Requirements</span><span class="lang-zh">3. 安装项目依赖并运行项目</span></h3>
+          <pre><code>source /workspace/.venv/bin/activate
 cd /workspace/projects/FE-GIN
-
-# 带 Torch 版本约束安装项目依赖（包含 numpy、scipy 等）
 python -m pip install -c /workspace/setup/torch-constraints.txt -r requirements.txt
-
-# 检查依赖兼容性后即可按项目 README 运行脚本
 python -m pip check</code></pre>
-          <p><em>（提示：若项目代码或配置文件中写死了原开发电脑的 Windows/Mac 绝对路径，请将其修改为相对路径或 <code>/workspace/projects/&lt;项目名&gt;/...</code>。）</em></p>
         </section>
 
         <section id="sec-7">
-          <h2>七、VS Code 远程连接容器开发流程</h2>
-          <ul>
-            <li><strong>VS Code 连接运行中容器官方文档</strong>：<a href="https://code.visualstudio.com/docs/devcontainers/attach-container">code.visualstudio.com/docs/devcontainers/attach-container</a></li>
-          </ul>
-          <p class="doc-meta-tag">执行位置：个人电脑 VS Code（本地电脑安装 VS Code 以及 Microsoft 的 Remote - SSH 和 Dev Containers 扩展，无需本地安装 Docker）</p>
-          <blockquote class="doc-callout">
-            <p><strong>【个性化调整】</strong>以下步骤中的 <code>gpu-alice</code>、<code>/alice-torch</code> 以及项目路径需替换为成员各自配置的 SSH 别名、专属容器名与实际项目目录。</p>
-          </blockquote>
-          <ol>
-            <li>按 <code>Ctrl+Shift+P</code>，运行 <strong><code>Remote-SSH: Connect to Host</code></strong>，选择 <strong><code>gpu-alice</code></strong>。</li>
-            <li>远程连接成功后，再次按 <code>Ctrl+Shift+P</code>，运行 <strong><code>Dev Containers: Attach to Running Container...</code></strong>。</li>
-            <li>在下拉列表中选择自己的容器 <strong><code>/alice-torch</code></strong>（切勿误选其他成员的容器）。</li>
-            <li>在新弹出的容器窗口中，点击 <code>File -&gt; Open Folder</code>，直接打开具体项目文件夹（如 <strong><code>/workspace/projects/FE-GIN</code></strong>）或总工作区 <code>/workspace</code>。</li>
-            <li>在容器内安装 VS Code 的 <strong>Python</strong> 扩展（如需使用 <code>.ipynb</code> 再安装 <strong>Jupyter</strong> 扩展）。</li>
-            <li>按 <code>Ctrl+Shift+P</code> 运行 <strong><code>Python: Select Interpreter</code></strong>，选择 <strong><code>/workspace/.venv/bin/python</code></strong>（若建了多套虚拟环境，选择对应的 <code>.venv-*</code>）。</li>
+          <h2><span class="lang-en">7. VS Code Remote Container Workflow</span><span class="lang-zh">七、VS Code 远程连接容器开发流程</span></h2>
+          <ol class="lang-en">
+            <li>Install Microsoft's <strong>Remote - SSH</strong> and <strong>Dev Containers</strong> extensions locally (no local Docker required).</li>
+            <li>Press <code>Ctrl+Shift+P</code> -&gt; <strong><code>Remote-SSH: Connect to Host</code></strong> -&gt; select <code>gpu-alice</code>.</li>
+            <li>Press <code>Ctrl+Shift+P</code> -&gt; <strong><code>Dev Containers: Attach to Running Container...</code></strong> -&gt; select <code>/alice-torch</code>.</li>
+            <li>Open <code>/workspace/projects/FE-GIN</code> (or <code>/workspace</code>), install the Python extension in the container, and select interpreter <code>/workspace/.venv/bin/python</code>.</li>
+          </ol>
+          <ol class="lang-zh">
+            <li>本地 VS Code 安装 Microsoft 的 <strong>Remote - SSH</strong> 与 <strong>Dev Containers</strong> 扩展（无需本地安装 Docker）。</li>
+            <li>按 <code>Ctrl+Shift+P</code> 运行 <strong><code>Remote-SSH: Connect to Host</code></strong>，选择 <code>gpu-alice</code>。</li>
+            <li>按 <code>Ctrl+Shift+P</code> 运行 <strong><code>Dev Containers: Attach to Running Container...</code></strong>，选择 <code>/alice-torch</code>。</li>
+            <li>打开项目目录 <code>/workspace/projects/FE-GIN</code>（或 <code>/workspace</code>），在容器内安装 Python 扩展并选择解释器 <code>/workspace/.venv/bin/python</code>。</li>
           </ol>
         </section>
 
         <section id="sec-8">
-          <h2>八、后台防断连训练与结果文件获取</h2>
-
-          <h3>1. 账户退出/断开连接时如何保持脚本持续运行？</h3>
-          <ul>
-            <li><strong>直接运行会中断</strong>：如果在终端里直接输入 <code>python train.py</code>，一旦关闭 VS Code、断开 SSH 或电脑休眠，终端会向前台进程发送挂断信号，<strong>训练脚本会立即终止</strong>（容器本身仍在运行）。</li>
-            <li><strong>后台挂起运行（推荐）</strong>：由于专属容器是长期运行的，使用 <code>tmux</code> 或 <code>nohup</code> 让脚本脱离当前终端会话后，<strong>即使退出账号、关掉个人电脑，训练任务依然会在服务器显卡上持续运行</strong>（除非宿主机服务器本身重启或断电）。</li>
-          </ul>
-
-          <h4>方式 A：<code>tmux</code> 终端复用器（最推荐，适合交互查看与多任务）</h4>
-          <pre><code># 1. 创建一个名为 train 的后台会话（多任务可起不同名字）
+          <h2><span class="lang-en">8. Detached Training &amp; Result Sync</span><span class="lang-zh">八、后台防断连训练与结果文件获取</span></h2>
+          <p class="lang-en">Running <code>python train.py</code> directly in a foreground shell terminates on SSH/VS Code disconnect. Use <code>tmux</code> (recommended) or <code>nohup</code> so jobs persist inside the running container:</p>
+          <p class="lang-zh">前台直接运行训练脚本在断开 SSH 或关闭 VS Code 时会被挂断；推荐使用 <code>tmux</code> 或 <code>nohup</code> 在容器后台持久运行：</p>
+          <pre><code># Option A: tmux (recommended)
 tmux new -s train
-
-# 2. 在会话内激活环境并正常启动训练
 source /workspace/.venv/bin/activate
-cd /workspace/projects/&lt;你的项目目录&gt;
+cd /workspace/projects/&lt;project&gt;
 python train.py
+# Detach: Ctrl+B then D  |  Reattach later: tmux attach -t train
 
-# 3. 安全脱离会话：先按 Ctrl+B，松开后再按 D（此时可放心关闭 SSH 或 VS Code）
-# 4. 下次重新登录容器后，恢复画面查看训练进度：
-tmux attach -t train</code></pre>
-
-          <h4>方式 B：<code>nohup</code> 后台运行（适合单任务日志重定向）</h4>
-          <pre><code>source /workspace/.venv/bin/activate
-cd /workspace/projects/&lt;你的项目目录&gt;
-
-# 使用 -u 参数关闭输出缓冲，将训练日志实时写入 train.log 并放入后台
+# Option B: nohup
 nohup python -u train.py &gt; train.log 2&gt;&amp;1 &amp;
-
-# 随时查看实时训练日志（按 Ctrl+C 退出查看，不会中断训练）
 tail -f train.log</code></pre>
-
-          <h3>2. 结果文件存放位置与本地下载</h3>
-          <ul>
-            <li><strong>无需额外导出</strong>：因为宿主机 <code>/home/&lt;用户名&gt;/work</code> 与容器 <code>/workspace</code> 是实时双向挂载的（同一块硬盘空间），脚本保存在 <code>/workspace</code> 下的所有模型权重、图表和日志，都会<strong>实时同步出现</strong>在宿主机对应的 <code>/home/&lt;用户名&gt;/work/</code> 目录中，且文件归属直接为该用户本人。</li>
-            <li><strong>下载到本地</strong>：直接在 VS Code 左侧文件浏览器中右键点击结果文件或文件夹选择 <strong><code>Download...</code></strong>，或使用 WinSCP / Xftp 连接服务器直接下载即可。</li>
-            <li><strong>避坑提醒</strong>：切勿将结果保存在 <code>/workspace</code> 和 <code>/home/&lt;用户名&gt;</code> 之外的容器系统目录（如 <code>/tmp</code> 或 <code>/root</code>），未挂载目录的文件不会出现在宿主机中。</li>
-          </ul>
+          <p class="lang-en">Because <code>/workspace</code> is bind-mounted to <code>/home/&lt;user&gt;/work</code>, all checkpoints and logs appear immediately on the host with your UID/GID and can be downloaded via VS Code or WinSCP/Xftp.</p>
+          <p class="lang-zh">由于 <code>/workspace</code> 与宿主机 <code>/home/&lt;用户名&gt;/work</code> 双向挂载，所有权重、日志和图表都会实时同步在宿主机硬盘中，可直接在 VS Code 右键下载或使用 WinSCP/Xftp 获取。</p>
         </section>
 
         <section id="sec-9">
-          <h2>九、日常运维、环境备份与可选扩展</h2>
+          <h2><span class="lang-en">9. Maintenance, Snapshots &amp; Custom Python</span><span class="lang-zh">九、日常运维、环境备份与可选扩展</span></h2>
+          <pre><code># Export dependency lockfile inside container
+python -m pip freeze &gt; /workspace/setup/requirements.lock.txt
+python --version &gt; /workspace/setup/python-version.txt
 
-          <h3>1. 日常使用与环境快照备份</h3>
-          <ul>
-            <li><strong>日常启动</strong>：关闭 VS Code 或断开 SSH 不会停止容器；每次在终端运行代码前只需执行 <code>source /workspace/.venv/bin/activate</code>。</li>
-            <li><strong>导出环境记录</strong>：项目调试稳定后，在容器内保存包版本快照（多项目建议分别导出至如 <code>requirements-proj1.lock.txt</code>）：
-              <pre><code>python -m pip freeze &gt; /workspace/setup/requirements.lock.txt
-python --version &gt; /workspace/setup/python-version.txt</code></pre>
-            </li>
-            <li><strong>磁盘检查</strong>：在宿主机运行 <code>df -h / /home</code> 与 <code>docker system df</code> 查看空间占用（切勿执行 <code>docker system prune -a</code>，以免误删公共镜像）。</li>
-          </ul>
+# Check disk usage on host (avoid `docker system prune -a` to protect shared base image)
+df -h / /home
+docker system df</code></pre>
+          <h3><span class="lang-en">9.1 New Member Onboarding SOP (Least-Privilege Standard)</span><span class="lang-zh">1. 新成员标准化开通 SOP（最小权限与环境复刻）</span></h3>
+          <p class="lang-en">For onboarding a new member (e.g., <code>member01</code>): grant <code>docker</code> group without host <code>sudo</code>, share GNOME monitoring extensions globally under <code>/usr/share/gnome-shell/extensions/</code>, import the <code>.pub</code> file losslessly and verify with <code>wc -l</code> (must be <code>1</code>), then replicate the standard scientific Python stack under <code>torch-constraints.txt</code>:</p>
+          <p class="lang-zh">为新成员（如 <code>member01</code>）开通同款环境时：仅赋予 <code>docker</code> 组而不授予宿主机 <code>sudo</code>，将管理员桌面监控扩展共享至系统全局目录，通过 <code>.pub</code> 文件无损导入公钥并用 <code>wc -l</code> 校验严格单行，最后基于 <code>torch-constraints.txt</code> 一键复刻标准科学计算依赖并联合验证：</p>
+          <pre><code># 1. Non-sudo account + global GNOME extensions
+sudo adduser --disabled-password --gecos "" member01
+sudo usermod -aG docker member01 &amp;&amp; sudo chmod 700 /home/member01
+sudo cp -rn /home/alice/.local/share/gnome-shell/extensions/* /usr/share/gnome-shell/extensions/ 2&gt;/dev/null || true
+sudo chmod -R a+rX /usr/share/gnome-shell/extensions/
 
-          <h3>2. 可选：在容器内编译安装其他版本 Python</h3>
-          <ul>
-            <li><strong>Python 官方源码下载页</strong>：<a href="https://www.python.org/downloads/">python.org/downloads/</a></li>
-          </ul>
-          <p>若某项目需要特定版本（如 Python 3.10.15），可在不覆盖系统 Python 的前提下编译至 <code>/workspace/python/</code>：</p>
-          <pre><code># 1. 【宿主机执行】安装编译依赖
+# 2. Lossless public key import &amp; single-line check
+sudo install -d -o member01 -g member01 -m 0700 /home/member01/.ssh
+sudo cp /tmp/id_ed25519_gpu_member01.pub /home/member01/.ssh/authorized_keys
+sudo chown member01:member01 /home/member01/.ssh/authorized_keys &amp;&amp; sudo chmod 600 /home/member01/.ssh/authorized_keys
+sudo wc -l /home/member01/.ssh/authorized_keys   # Must be 1
+sudo /usr/sbin/sshd -t &amp;&amp; sudo systemctl reload ssh.service
+
+# 3. Inside member01-torch: install baseline stack &amp; verify all imports + CUDA
+python -m pip install -c /workspace/setup/torch-constraints.txt -r /workspace/setup/requirements.txt
+python -m pip check
+python -c "import sys, torch, numpy, scipy, matplotlib, pandas, pyxlsb, openpyxl; print('Python:', sys.version.split()[0], '| PyTorch:', torch.__version__, '| CUDA:', torch.cuda.is_available(), '| All imports OK')"</code></pre>
+          <p class="lang-en">Optional: compile an alternate Python version (e.g., 3.10.15) into <code>/workspace/python/</code> without touching system Python:</p>
+          <p class="lang-zh">可选：在不覆盖系统 Python 的前提下，编译安装指定版本（如 3.10.15）至 <code>/workspace/python/</code>：</p>
+          <pre><code># On host:
 CONTAINER_NAME="$(id -un)-torch"
 docker exec --user root "$CONTAINER_NAME" apt-get update
 docker exec --user root "$CONTAINER_NAME" apt-get install -y libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libffi-dev liblzma-dev uuid-dev tk-dev
 
-# 2. 【容器内执行】输入完整版本号并编译安装
-read -r -p "请输入完整 Python 版本号（例如 3.10.15）：" PY_VERSION
+# Inside container:
+PY_VERSION=3.10.15
 mkdir -p /workspace/setup/python-build /workspace/python &amp;&amp; cd /workspace/setup/python-build
 curl -fLO "https://www.python.org/ftp/python/$PY_VERSION/Python-$PY_VERSION.tar.xz"
 tar -xf "Python-$PY_VERSION.tar.xz" &amp;&amp; cd "Python-$PY_VERSION"
 ./configure --prefix="/workspace/python/$PY_VERSION" --with-ensurepip=install
-make -j4 &amp;&amp; make altinstall
-
-# 3. 创建独立虚拟环境
-PY_MINOR="${PY_VERSION%.*}"
-"/workspace/python/$PY_VERSION/bin/python$PY_MINOR" -m venv "/workspace/.venv-$PY_MINOR"
-source "/workspace/.venv-$PY_MINOR/bin/activate"</code></pre>
+make -j4 &amp;&amp; make altinstall</code></pre>
         </section>
 
         <section id="sec-appendix">
-          <h2>附录：Linux 常用命令速查</h2>
+          <h2><span class="lang-en">Appendix: Linux Command Cheat Sheet</span><span class="lang-zh">附录：Linux 常用命令速查</span></h2>
           <div class="doc-table-wrap">
             <table class="doc-table">
               <thead>
                 <tr>
-                  <th>命令</th>
-                  <th>功能说明</th>
+                  <th><span class="lang-en">Command</span><span class="lang-zh">命令</span></th>
+                  <th><span class="lang-en">Description</span><span class="lang-zh">功能说明</span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>cd ~</code> 或 <code>cd</code></td>
-                  <td>切换到当前用户主目录</td>
-                </tr>
-                <tr>
-                  <td><code>cd -</code> / <code>cd ..</code> / <code>cd /</code></td>
-                  <td>返回上一次目录 / 上一级目录 / 根目录</td>
+                  <td><code>cd ~</code> / <code>cd -</code> / <code>cd ..</code></td>
+                  <td><span class="lang-en">Home / previous / parent directory</span><span class="lang-zh">切换到主目录 / 上一次目录 / 上一级目录</span></td>
                 </tr>
                 <tr>
                   <td><code>mkdir -p a/b</code></td>
-                  <td>递归创建多级文件夹</td>
+                  <td><span class="lang-en">Create nested directories recursively</span><span class="lang-zh">递归创建多级文件夹</span></td>
                 </tr>
                 <tr>
-                  <td><code>rm -rf &lt;目录或文件&gt;</code></td>
-                  <td>强制删除文件或目录（慎用）</td>
+                  <td><code>rm -rf &lt;path&gt;</code></td>
+                  <td><span class="lang-en">Force remove file or directory (use with caution)</span><span class="lang-zh">强制删除文件或目录（慎用）</span></td>
                 </tr>
                 <tr>
                   <td><code>find /workspace -name "*.py"</code></td>
-                  <td>按名称搜索文件</td>
-                </tr>
-                <tr>
-                  <td><code>sudo passwd root</code></td>
-                  <td>设置或修改 root 密码</td>
+                  <td><span class="lang-en">Search files by name</span><span class="lang-zh">按名称搜索文件</span></td>
                 </tr>
                 <tr>
                   <td><code>sudo passwd -l root</code> / <code>-u root</code></td>
-                  <td>锁定 / 解锁 root 账号</td>
+                  <td><span class="lang-en">Lock / unlock root account</span><span class="lang-zh">锁定 / 解锁 root 账号</span></td>
                 </tr>
               </tbody>
             </table>
@@ -607,8 +461,9 @@ source "/workspace/.venv-$PY_MINOR/bin/activate"</code></pre>
   <footer class="site-footer">
     <div class="shell">
       <span>Gengxuan Zhu</span>
-      <a href="#top">返回顶部</a>
+      <a href="#top"><span class="lang-en">Back to top</span><span class="lang-zh">返回顶部</span></a>
     </div>
   </footer>
+  <script src="lang-switch.js"></script>
 </body>
 </html>

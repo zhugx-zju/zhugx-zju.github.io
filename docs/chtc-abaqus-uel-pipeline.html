@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CHTC engineering notes: Abaqus Fortran UEL user-element development, automated CPS4-to-UEL .inp rewriting, concurrency-controlled job batching, and odbAccess dataset export.">
+  <title>Abaqus Fortran UEL Development &amp; Batch Simulation Pipeline (CHTC) | Gengxuan Zhu</title>
+  <link rel="canonical" href="https://zhugx-zju.github.io/docs/chtc-abaqus-uel-pipeline.html">
+  <link rel="stylesheet" href="../style.css?v=docs-2">
+</head>
+<body class="doc-page" data-lang="en" data-default-lang="en"
+  data-title-en="Abaqus Fortran UEL Development &amp; Batch Simulation Pipeline (CHTC) | Gengxuan Zhu"
+  data-title-zh="Abaqus Fortran UEL 二次开发与批量仿真数据流水线（CHTC）| Gengxuan Zhu">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="../index.html" class="wordmark">Gengxuan Zhu</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#publications">Publications</a>
+        <a href="../index.html#docs">Docs</a>
+        <a href="../index.html#about">About</a>
+        <a class="header-github" href="https://github.com/zhugx-zju">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero" id="top">
+      <div class="shell">
+        <p class="eyebrow">Docs &amp; Notes · CAE &amp; Automation</p>
+        <div class="lang-en">
+          <h1>Abaqus Fortran UEL Development &amp; Batch Simulation Pipeline (CHTC)</h1>
+          <p class="doc-lead">Repository: <a href="https://github.com/zhugx-zju/CHTC">zhugx-zju/CHTC</a> (<em>International Journal of Mechanical Sciences</em>, 291–292, 110137, 2025). Engineering notes on turning a commercial FEM solver into an automated dataset generator via <strong>Fortran UEL development</strong>, <strong><code>.inp</code> rewriting</strong>, <strong>batched job scheduling</strong>, and <strong><code>.odb</code> tensor extraction</strong>.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/zhugx-zju/CHTC">View GitHub Repo</a>
+            <a class="text-link" href="chtc-abaqus-uel-pipeline.en.md" download>Download Markdown</a>
+            <a class="text-link" href="../index.html#docs">Back to Docs &amp; Notes</a>
+          </div>
+        </div>
+        <div class="lang-zh">
+          <h1>Abaqus Fortran UEL 二次开发与批量仿真数据流水线笔记（CHTC）</h1>
+          <p class="doc-lead">对应仓库：<a href="https://github.com/zhugx-zju/CHTC">zhugx-zju/CHTC</a>（<em>International Journal of Mechanical Sciences</em>, 291–292, 110137, 2025）。总结面向深度学习数据集构建的 CAE 自动化工程方案，完整覆盖 <strong>Fortran UEL 用户单元开发</strong>、<strong><code>.inp</code> 自动改写</strong>、<strong>并发批量作业调度</strong> 与 <strong><code>.odb</code> 位移提取及云图回写</strong>。</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/zhugx-zju/CHTC">查看 GitHub 仓库</a>
+            <a class="text-link" href="chtc-abaqus-uel-pipeline.md" download>下载 Markdown 原文</a>
+            <a class="text-link" href="../index.html#docs">返回主页文档资料</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell doc-layout">
+      <aside class="doc-toc" aria-label="Table of contents">
+        <h2 class="eyebrow"><span class="lang-en">Contents</span><span class="lang-zh">目录</span></h2>
+        <ol class="lang-en">
+          <li><a href="#sec-1">1. Motivation &amp; Pipeline Overview</a></li>
+          <li><a href="#sec-2">2. Core Modules &amp; Implementation</a></li>
+          <li><a href="#sec-3">3. Verification &amp; Pitfalls</a></li>
+        </ol>
+        <ol class="lang-zh">
+          <li><a href="#sec-1">一、为什么需要 UEL + 自动化流水线</a></li>
+          <li><a href="#sec-2">二、核心模块与工程实现</a></li>
+          <li><a href="#sec-3">三、工程踩坑与经验总结</a></li>
+        </ol>
+      </aside>
+
+      <article class="doc-content">
+        <blockquote class="doc-callout">
+          <p class="lang-en"><strong>Scope:</strong> Distills <code>AbaqusInfo/UEL_Exy.for</code>, <code>GFE/abqinp.py</code>, <code>GFE/odbinfo.py</code>, and the <code>API/</code> automation scripts in <code>CHTC</code> into a reusable blueprint for CAE-driven scientific machine learning datasets.</p>
+          <p class="lang-zh"><strong>【文档定位】</strong>本文提炼 <code>CHTC</code> 仓库中 <code>AbaqusInfo/UEL_Exy.for</code>、<code>GFE/abqinp.py</code>、<code>GFE/odbinfo.py</code> 及 <code>API/</code> 批量脚本的架构设计，展示如何将商业有限元求解器改造成面向科学机器学习的自动化数据生产流水线。</p>
+        </blockquote>
+
+        <section id="sec-1">
+          <div class="lang-en">
+            <h2>1. Motivation &amp; Pipeline Overview</h2>
+            <p>Training deep learning models for functionally graded materials requires hundreds to thousands of full-field displacement samples under varying modulus distributions <code>E(x,y)</code>. Built-in Abaqus elements (e.g., <code>CPS4</code>) represent properties piecewise-constantly per element and manual GUI workflows do not scale. <code>CHTC</code> combines a custom Fortran isoparametric graded user element (UEL) with Python scripting to automate the full pipeline:</p>
+            <pre><code>Standard CPS4 Template (.inp)
+  │
+  ├──[1. GFE/abqinp.py · Uelinp.ToUel / BatchInp]
+  │     Rewrite to *User element (U24), inject per-sample PROPS / JPROPS
+  │     Generate isolated Batch/1/1.inp ... Batch/N/N.inp
+  │
+  ├──[2. API/API_3_Abaqus_Job.py + AbaqusInfo/UEL_Exy.for]
+  │     Submit Abaqus + Fortran UEL jobs in concurrency windows (15 jobs/wave)
+  │     Wait for completion &amp; log ABORTED jobs to broken_list
+  │
+  └──[3. API/API_11_Read_Odb.py · GFE/odbinfo.py]
+        Read final-frame nodal displacements U via odbAccess
+        Reshape to [Batch_Num, nodsy, nodsx, 2] &amp; export NumPy (.npy)</code></pre>
+          </div>
+          <div class="lang-zh">
+            <h2>一、工程背景：为什么需要 UEL + 自动化流水线？</h2>
+            <p>在连续梯度材料（FGM）的高通量表征研究中，神经网络训练需要成百上千组不同杨氏模量空间分布 <code>E(x,y)</code> 对应的全场位移数据。直接使用 Abaqus 内置常规单元（如 <code>CPS4</code>）难以在粗网格上精确表达单元内部连续变化的弹性模量，且手工前处理/提交/导出完全无法扩展。<code>CHTC</code> 构建了一套全自动化的 <strong>“Fortran UEL 求解 + Python 脚本驱动”</strong> 数据生产流水线：</p>
+            <pre><code>标准 CPS4 模板 (.inp)
+  │
+  ├──[1. GFE/abqinp.py · Uelinp.ToUel / BatchInp]
+  │     自动替换为 *User element (U24)，注入每组样本的 PROPS / JPROPS
+  │     生成 Batch/1/1.inp ... Batch/N/N.inp
+  │
+  ├──[2. API/API_3_Abaqus_Job.py + AbaqusInfo/UEL_Exy.for]
+  │     按并发窗口（每批 15 个任务）调用 Abaqus + Fortran UEL 求解
+  │     自动等待完成并记录 ABORTED 异常任务
+  │
+  └──[3. API/API_11_Read_Odb.py · GFE/odbinfo.py]
+        通过 odbAccess 批量读取 .odb 末帧节点位移 U
+        重排为 [Batch_Num, nodsy, nodsx, 2] 并保存为 NumPy (.npy) 数据集</code></pre>
+          </div>
+        </section>
+
+        <section id="sec-2">
+          <div class="lang-en">
+            <h2>2. Core Modules &amp; Implementation</h2>
+            <h3>2.1 Fortran UEL Isoparametric Graded Element (<code>AbaqusInfo/UEL_Exy.for</code>)</h3>
+            <p>Implements a 4-node 2D plane-stress graded element (<code>type=U24</code>, <code>NDOFEL=8</code>, <code>NSVARS=32</code>):</p>
+            <ul>
+              <li><strong>Parameter passing</strong>: Receives floating-point gradient parameters (<code>α, β, ν</code>) via <code>PROPS</code> and integer controls (total elements <code>NELE</code>, batch ID <code>num</code>) via <code>JPROPS</code>.</li>
+              <li><strong>Intra-element modulus interpolation</strong>: Evaluates nodal moduli <code>E_a = E_0 · exp(α x_a + β y_a)</code> and interpolates to 2×2 Gauss points via <code>Ele = matmul(N_i, E)</code> for continuous stiffness integration.</li>
+              <li><strong>Stiffness, RHS &amp; custom outputs</strong>: Assembles <code>AMATRX</code> and <code>RHS</code> per Abaqus UEL conventions, stores Gauss-point strains/stresses in <code>SVARS(1:32)</code>, and exports <code>.ueldat</code> / binary files (<code>Strain.bin</code>, <code>Stress.bin</code>):</li>
+            </ul>
+          </div>
+          <div class="lang-zh">
+            <h2>二、核心模块与工程实现</h2>
+            <h3>1. Fortran UEL 等参梯度单元开发（<code>AbaqusInfo/UEL_Exy.for</code>）</h3>
+            <p>自定义用户单元为 4 节点二维平面应力等参梯度单元（<code>type=U24</code>，<code>NDOFEL=8</code>，<code>NSVARS=32</code>）：</p>
+            <ul>
+              <li><strong>参数传递机制</strong>：通过 <code>PROPS</code> 接收浮点材料参数（如指数梯度参数 <code>α, β</code> 与泊松比 <code>ν</code>），通过 <code>JPROPS</code> 接收总单元数 <code>NELE</code> 与当前批号 <code>num</code>。</li>
+              <li><strong>单元内连续模量插值</strong>：先计算单元 4 个节点的模量 <code>E_a = E_0 · exp(α x_a + β y_a)</code>，再在 2×2 高斯点上通过形函数插值得到高斯点模量 <code>Ele = matmul(N_i, E)</code>，实现单元内部连续梯度刚度积分。</li>
+              <li><strong>刚度矩阵与残差回传</strong>：按 Abaqus UEL 规范组装 <code>AMATRX</code> 与 <code>RHS</code>，并将高斯点应变、应力写入 <code>SVARS(1:32)</code> 以及自定义 <code>.ueldat</code> / 二进制文件（<code>Strain.bin</code>、<code>Stress.bin</code>）：</li>
+            </ul>
+          </div>
+          <pre><code>AMATRX(1:NDOFEL,1:NDOFEL) = AMATRX(1:NDOFEL,1:NDOFEL) + &amp;
+    w(iGauss)*detJ*thickness*matmul(transpose(B), matmul(Dele, B))
+...
+RHS(1:NDOFEL,1) = RHS(1:NDOFEL,1) - matmul(AMATRX, U)</code></pre>
+
+          <div class="lang-en">
+            <h3>2.2 Automated <code>.inp</code> Rewriting &amp; Batch Generation (<code>GFE/abqinp.py</code>)</h3>
+            <p>Starting from a standard <code>CPS4</code> Abaqus/CAE input template, <code>Uelinp.ToUel()</code> parses element count <code>nEl</code>, injects <code>*User element</code> (<code>U24</code>) and <code>*Uel property</code>, strips conflicting <code>*Solid section</code> / <code>*Material</code> / <code>*Elastic</code> cards, and <code>BatchInp()</code> generates isolated parameterized subdirectories (<code>Batch/1/</code>, <code>Batch/2/</code>, ...):</p>
+          </div>
+          <div class="lang-zh">
+            <h3>2. 标准 <code>.inp</code> 自动改写与批量生成（<code>GFE/abqinp.py</code>）</h3>
+            <p><code>Uelinp</code> 类以 Abaqus/CAE 导出的标准 <code>CPS4</code> 输入文件为模板，自动解析单元数 <code>nEl</code>、插入 <code>*User element</code>（<code>U24</code>）与 <code>*Uel property</code>、剔除冲突的 <code>*Solid section</code> / <code>*Material</code> / <code>*Elastic</code> 关键字，并通过 <code>BatchInp()</code> 生成各样本独立子目录：</p>
+          </div>
+          <pre><code>*User element, nodes=4, type=U24, Iproperties=2, properties=4, coordinates=2, variables=32
+1,2
+*Element, type=U24</code></pre>
+
+          <div class="lang-en">
+            <h3>2.3 Concurrency-Controlled Job Submission (<code>API/API_3_Abaqus_Job.py</code>)</h3>
+            <p>Submitting hundreds of Abaqus jobs simultaneously exhausts licenses and memory. The runner submits jobs in controlled waves of 15, blocks on <code>waitForCompletion()</code>, records any <code>ABORTED</code> jobs into <code>broken_list</code>, and cleans up job handles:</p>
+          </div>
+          <div class="lang-zh">
+            <h3>3. 批量作业并发调度与容错（<code>API/API_3_Abaqus_Job.py</code>）</h3>
+            <p>在 Abaqus Python 环境中，直接一次性无限制提交数百个作业容易导致许可证耗尽或内存溢出。脚本采用<strong>分批并发窗口</strong>（每批 15 个任务）控制提交节奏，自动收集 <code>ABORTED</code> 失败编号到 <code>broken_list</code>，并及时清理作业句柄：</p>
+          </div>
+          <pre><code>job_list = []
+broken_list = []
+for i in range(Batch_Num):
+    if i != 0 and i % 15 == 0:
+        for job in job_list:
+            mdb.jobs[job].waitForCompletion()
+            if mdb.jobs[job].status == ABORTED:
+                broken_list.append(int(job))
+            del mdb.jobs[job]
+        job_list = []
+    job_list.append(str(i + 1))
+    RunJob(i, BatchDir, subroutine, cpus)</code></pre>
+
+          <div class="lang-en">
+            <h3>2.4 Batch <code>.odb</code> Extraction &amp; Visualization Back-Injection (<code>GFE/odbinfo.py</code>)</h3>
+            <ul>
+              <li><strong>Direct tensor export</strong>: <code>BatchDisp()</code> opens each <code>.odb</code> via <code>odbAccess.openOdb()</code>, extracts final-frame nodal displacements <code>U</code>, reshapes into <code>[Batch_Num, nodsy, nodsx, 2]</code> and <code>[2*nNods, Batch_Num]</code>, and saves <code>.npy</code> arrays ready for PyTorch.</li>
+              <li><strong>UEL contour visualization</strong>: Since Abaqus/Viewer cannot natively contour UEL integration-point fields, <code>DispFrameValue()</code>, <code>AddUELData()</code>, and <code>AddBinData()</code> inject UEL displacements and binary stress/strain fields into a matching dummy <code>CPS4</code> <code>.odb</code> for visual inspection.</li>
+            </ul>
+          </div>
+          <div class="lang-zh">
+            <h3>4. <code>.odb</code> 全场位移批量提取与云图回写（<code>GFE/odbinfo.py</code>、<code>API_11_Read_Odb.py</code>）</h3>
+            <ul>
+              <li><strong>直接导出深度学习张量</strong>：<code>BatchDisp()</code> 遍历各算例目录，通过 <code>odbAccess.openOdb()</code> 读取 <code>Step-1</code> 末帧节点位移 <code>fieldOutputs['U']</code>，解包并重排为 <code>[Batch_Num, nodsy, nodsx, 2]</code> 与 <code>[2*nNods, Batch_Num]</code>，以 <code>np.save</code> 保存。</li>
+              <li><strong>UEL 结果可视化回写</strong>：针对 Abaqus 无法直接渲染 UEL 网格云图的痛点，<code>odbinfo.py</code> 提供 <code>DispFrameValue()</code>、<code>AddUELData()</code> 与 <code>AddBinData()</code>，可将 UEL 位移（<code>UEL_U</code>）及二进制应力/应变注入同网格的 <code>CPS4</code> 空壳 <code>.odb</code> 中，在 Abaqus/Viewer 中直观检查变形云图。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="sec-3">
+          <div class="lang-en">
+            <h2>3. Verification &amp; Engineering Pitfalls</h2>
+            <ul>
+              <li><strong>Stiffness &amp; force verification before batching</strong>: Scripts <code>API_5</code>–<code>API_8</code> extract global stiffness matrices and nodal forces to verify UEL output against standard <code>CPS4</code> on benchmark cases before launching large sweeps.</li>
+              <li><strong>Working-directory isolation</strong>: Assigning each sample its own directory (<code>Batch/&lt;id&gt;/</code>) prevents <code>.lck</code> lockfile and auxiliary Fortran I/O collisions during concurrent runs.</li>
+              <li><strong>Portability</strong>: When migrating across machines, externalize the UEL output root path and script paths via environment variables or a config file.</li>
+            </ul>
+          </div>
+          <div class="lang-zh">
+            <h2>三、工程踩坑与经验总结</h2>
+            <ul>
+              <li><strong>UEL 与常规网格一致性校验</strong>：仓库 <code>API_5</code> ~ <code>API_8</code> 专门编写了刚度矩阵提取、节点力提取及比对脚本，在批量跑数据前先在简单算例上逐项核对 UEL 与 <code>CPS4</code> 的刚度、反力与位移，避免带着单元 Bug 产出整批无效数据。</li>
+              <li><strong>工作目录隔离</strong>：Fortran UEL 读写辅助文件及 Abaqus 生成临时锁文件（<code>.lck</code>）时容易发生路径冲突，为每个样本分配独立子目录（<code>Batch/&lt;id&gt;/</code>）并在脚本中切换目录是并发稳定的关键。</li>
+              <li><strong>路径解耦建议</strong>：跨机器复用时，建议将 <code>UEL_Exy.for</code> 中的输出根目录与 <code>API_*.py</code> 中的路径统一通过环境变量或配置文件传入，减少硬编码修改成本。</li>
+            </ul>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <span>Gengxuan Zhu</span>
+      <a href="#top"><span class="lang-en">Back to top</span><span class="lang-zh">返回顶部</span></a>
+    </div>
+  </footer>
+  <script src="lang-switch.js"></script>
+</body>
+</html>
